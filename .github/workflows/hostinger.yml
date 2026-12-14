@@ -1,6 +1,5 @@
-# Every change that reaches main is built and uploaded to Hostinger.
-# Needs three repository secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
-# The FTP account must open directly in the site's public_html.
+# Every change that reaches main is built and uploaded to Hostinger over SSH.
+# Repository secrets: SSH_HOST (IP), SSH_USER, SSH_KEY (private deploy key).
 name: Publish to Hostinger
 
 on:
@@ -31,35 +30,31 @@ jobs:
         run: npm run zip:hostinger -- --live --no-zip
       - name: Upload
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: "65002"
+          # From hPanel > Advanced > SSH Access. The upload stops if the server
+          # that answers does not have this key.
+          HOST_FINGERPRINT: "SHA256:/ZatVoq9FfKi6MfSYtvncXEEvTKUAsPjzrtYU4t5Iy4"
+          SITE_DIR: domains/allfresh512.com/public_html
         run: |
-          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$LFTP_PASSWORD" ]; then
-            echo "::error::Faltan los secretos FTP_SERVER, FTP_USERNAME o FTP_PASSWORD"
+          fail() {
+            echo "::error title=Publicar::$1"
             exit 1
-          fi
-          sudo apt-get update -qq && sudo apt-get install -yqq lftp
-          opts="debug 3; set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 2; set net:timeout 30; set net:reconnect-interval-base 5; set dns:order inet;"
-
-          # On failure, publish the end of the FTP log as the error message,
-          # with the address, user and password removed.
-          ftp() {
-            label="$1"; limit="$2"; commands="$3"
-            code=0
-            timeout "$limit" lftp --env-password -u "$FTP_USERNAME" -e "$opts $commands; bye" "ftp://$FTP_SERVER" </dev/null >ftp.log 2>&1 || code=$?
-            if [ "$code" -ne 0 ]; then
-              reason=$(tail -n 30 ftp.log | tr -d '\r')
-              for secret in "$LFTP_PASSWORD" "$FTP_USERNAME" "$FTP_SERVER"; do reason=${reason//"$secret"/***}; done
-              reason=${reason//'%'/%25}
-              reason=${reason//$'\n'/%0A}
-              echo "::error title=FTP $label (codigo $code)::$reason"
-              exit 1
-            fi
           }
+          [ -n "$SSH_HOST" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_KEY" ] || fail "Faltan los secretos SSH_HOST, SSH_USER o SSH_KEY"
 
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh-keyscan -T 20 -p "$SSH_PORT" -t ed25519 "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null || true
+          [ -s ~/.ssh/known_hosts ] || fail "El servidor no responde por SSH: revisa SSH_HOST"
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -qF "$HOST_FINGERPRINT" || fail "La huella del servidor no coincide: no se subio nada"
+
+          remote="ssh -i $HOME/.ssh/deploy -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30"
           # Refuse to upload unless this folder already holds the site.
-          ftp "conexion" 120 "cd _next"
+          $remote "$SSH_USER@$SSH_HOST" "test -d $SITE_DIR/_next" || fail "No se pudo entrar (revisa SSH_USER y SSH_KEY) o no existe la carpeta del sitio"
           # No --delete: nothing on the server is ever removed.
-          ftp "subida" 900 "mirror --reverse --parallel=4 out ."
+          rsync -rlz --chmod=D755,F644 -e "$remote" out/ "$SSH_USER@$SSH_HOST:$SITE_DIR/" || fail "La copia de archivos fallo"
           echo "Sitio publicado"
