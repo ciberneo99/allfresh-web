@@ -13,11 +13,12 @@ permissions:
 
 concurrency:
   group: hostinger
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,8 +40,25 @@ jobs:
             exit 1
           fi
           sudo apt-get update -qq && sudo apt-get install -yqq lftp
-          opts="set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 2; set net:timeout 30;"
+          opts="debug 3; set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 2; set net:timeout 30; set net:reconnect-interval-base 5; set dns:order inet;"
+
+          # On failure, publish the end of the FTP log as the error message,
+          # with the address, user and password removed.
+          ftp() {
+            label="$1"; limit="$2"; commands="$3"
+            code=0
+            timeout "$limit" lftp --env-password -u "$FTP_USERNAME" -e "$opts $commands; bye" "ftp://$FTP_SERVER" </dev/null >ftp.log 2>&1 || code=$?
+            if [ "$code" -ne 0 ]; then
+              reason=$(tail -n 30 ftp.log | SERVER="$FTP_SERVER" USERNAME="$FTP_USERNAME" python3 -c 'import os,sys; t=sys.stdin.read()
+          for k in ("LFTP_PASSWORD","USERNAME","SERVER"): t=t.replace(os.environ[k],"***")
+          print(t.replace("%","%25").replace("\r","").replace("\n","%0A"))')
+              echo "::error title=FTP $label (codigo $code)::$reason"
+              exit 1
+            fi
+          }
+
           # Refuse to upload unless this folder already holds the site.
-          lftp --env-password -u "$FTP_USERNAME" -e "$opts cd _next; bye" "ftp://$FTP_SERVER"
+          ftp "conexion" 120 "cd _next"
           # No --delete: nothing on the server is ever removed.
-          lftp --env-password -u "$FTP_USERNAME" -e "$opts mirror --reverse --parallel=4 --verbose=1 out .; bye" "ftp://$FTP_SERVER"
+          ftp "subida" 900 "mirror --reverse --parallel=4 out ."
+          echo "Sitio publicado"
