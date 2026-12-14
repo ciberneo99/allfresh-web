@@ -1,0 +1,46 @@
+# Every change that reaches main is built and uploaded to Hostinger.
+# Needs three repository secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
+# The FTP account must open directly in the site's public_html.
+name: Publish to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Build the live site
+        run: npm run zip:hostinger -- --live --no-zip
+      - name: Upload
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::Faltan los secretos FTP_SERVER, FTP_USERNAME o FTP_PASSWORD"
+            exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -yqq lftp
+          opts="set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 2; set net:timeout 30;"
+          # Refuse to upload unless this folder already holds the site.
+          lftp --env-password -u "$FTP_USERNAME" -e "$opts cd _next; bye" "ftp://$FTP_SERVER"
+          # No --delete: nothing on the server is ever removed.
+          lftp --env-password -u "$FTP_USERNAME" -e "$opts mirror --reverse --parallel=4 --verbose=1 out .; bye" "ftp://$FTP_SERVER"

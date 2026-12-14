@@ -24,7 +24,7 @@ import { photos } from "@/content/photos";
 import { getService, services } from "@/content/services";
 
 export const metadata: Metadata = {
-  title: { absolute: `${business.name} | Cleaning Services in Austin, TX` },
+  title: { absolute: `House & Office Cleaning in Austin, TX | ${business.shortName}` },
   description:
     "Residential, commercial and move-in/move-out cleaning in Austin, Round Rock, Cedar Park, Lakeway and nearby cities. Call or text (512) 740-5481 for an estimate.",
   alternates: { canonical: "/" },

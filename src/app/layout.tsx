@@ -27,8 +27,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${business.name} | House & Commercial Cleaning in Austin, TX`,
-    template: `%s | ${business.name}`,
+    default: `House & Commercial Cleaning in Austin, TX | ${business.shortName}`,
+    template: `%s | ${business.shortName}`,
   },
   description:
     "Residential and commercial cleaning in Austin, Round Rock, Cedar Park, Lakeway and nearby cities. Call or text (512) 740-5481 for an estimate.",

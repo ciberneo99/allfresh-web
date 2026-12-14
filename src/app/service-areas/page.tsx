@@ -8,7 +8,7 @@ import { areaCardImage, areaHref, areaSlug, getArea } from "@/content/areas";
 import { services } from "@/content/services";
 
 export const metadata: Metadata = {
-  title: "Service Areas: Austin, Round Rock, Cedar Park and More",
+  title: "Service Areas In and Around Austin, TX",
   description:
     "All Fresh Cleaning Services cleans homes and businesses in Austin, Round Rock, Cedar Park, Lakeway, Kyle, Buda and more nearby Texas cities. Pick your city to see local info.",
   alternates: { canonical: "/service-areas" },

@@ -5,7 +5,7 @@ import { nearbyAreasText } from "@/config/site";
 import { services } from "@/content/services";
 
 export const metadata: Metadata = {
-  title: "Cleaning Services in Austin, TX",
+  title: "Residential and Commercial Cleaning Options",
   description:
     "Residential, commercial, move-in/move-out, one-time, regular and housekeeping services from All Fresh Cleaning Services in the Austin area.",
   alternates: { canonical: "/services" },

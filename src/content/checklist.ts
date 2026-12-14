@@ -2,6 +2,8 @@
  * Cleaning checklist copied cell-by-cell from the comparison tables on the
  * current website (allfresh512.com), which mark each task with a check, an X
  * or "Add On". "none" means the original cell was empty (not listed).
+ * Owner change (2026-12-13): furniture/lamp dusting and tidying are not part of
+ * Move In / Out, in Bedrooms and Common Areas.
  */
 export type Mark = "yes" | "no" | "addon" | "none";
 
@@ -73,8 +75,8 @@ export const checklist: { area: string; rows: ChecklistRow[] }[] = [
       { task: "Dust Blinds/Shutters, windowsills & window frames", marks: ["yes","yes","yes"] },
       { task: "Dust & tidy knick-knacks & personal items", marks: ["yes","yes","none"] },
       { task: "Dust Ceiling Fans", marks: ["yes","yes","yes"] },
-      { task: "Dust furniture, lamps, lampshades & hanging lights", marks: ["yes","yes","yes"] },
-      { task: "Tidy area(s), fold blankets, arrange pillows, etc.", marks: ["yes","yes","yes"] },
+      { task: "Dust furniture, lamps, lampshades & hanging lights", marks: ["yes","yes","none"] },
+      { task: "Tidy area(s), fold blankets, arrange pillows, etc.", marks: ["yes","yes","none"] },
       { task: "Clean Mirrors", marks: ["yes","yes","yes"] },
       { task: "Empty garbage and replace the bag", marks: ["yes","yes","yes"] },
       { task: "Make bed(s)", marks: ["yes","yes","none"] },
@@ -99,8 +101,8 @@ export const checklist: { area: string; rows: ChecklistRow[] }[] = [
       { task: "Dust Blinds/Shutters, windowsills & window frames", marks: ["yes","yes","yes"] },
       { task: "Dust & tidy knick-knacks & personal items", marks: ["yes","yes","none"] },
       { task: "Dust Ceiling Fans", marks: ["yes","yes","yes"] },
-      { task: "Dust furniture, lamps, lampshades & hanging lights", marks: ["yes","yes","yes"] },
-      { task: "Tidy area(s), fold blankets, arrange pillows, etc.", marks: ["yes","yes","yes"] },
+      { task: "Dust furniture, lamps, lampshades & hanging lights", marks: ["yes","yes","none"] },
+      { task: "Tidy area(s), fold blankets, arrange pillows, etc.", marks: ["yes","yes","none"] },
       { task: "Clean Mirrors", marks: ["yes","yes","yes"] },
       { task: "Empty garbage and replace the bag", marks: ["yes","yes","yes"] },
       { task: "Vacuum / Sweep / Mop Floors", marks: ["yes","yes","yes"] },

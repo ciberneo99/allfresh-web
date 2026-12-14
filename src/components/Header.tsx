@@ -62,7 +62,7 @@ export function Header() {
             />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
             {mainNav.map((item) => (
               <Link
                 key={item.href}
@@ -95,7 +95,7 @@ export function Header() {
             <button
               ref={buttonRef}
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand text-navy md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand text-navy lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -124,7 +124,7 @@ export function Header() {
           id="mobile-menu"
           ref={menuRef}
           hidden={!open}
-          className="absolute inset-x-0 top-full mt-2 rounded-3xl bg-uniform p-4 shadow-xl ring-1 ring-white/10 md:hidden"
+          className="absolute inset-x-0 top-full mt-2 rounded-3xl bg-uniform p-4 shadow-xl ring-1 ring-white/10 lg:hidden"
         >
           <nav aria-label="Mobile">
             <ul className="flex flex-col">
