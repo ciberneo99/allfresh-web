@@ -49,9 +49,10 @@ jobs:
             code=0
             timeout "$limit" lftp --env-password -u "$FTP_USERNAME" -e "$opts $commands; bye" "ftp://$FTP_SERVER" </dev/null >ftp.log 2>&1 || code=$?
             if [ "$code" -ne 0 ]; then
-              reason=$(tail -n 30 ftp.log | SERVER="$FTP_SERVER" USERNAME="$FTP_USERNAME" python3 -c 'import os,sys; t=sys.stdin.read()
-          for k in ("LFTP_PASSWORD","USERNAME","SERVER"): t=t.replace(os.environ[k],"***")
-          print(t.replace("%","%25").replace("\r","").replace("\n","%0A"))')
+              reason=$(tail -n 30 ftp.log | tr -d '\r')
+              for secret in "$LFTP_PASSWORD" "$FTP_USERNAME" "$FTP_SERVER"; do reason=${reason//"$secret"/***}; done
+              reason=${reason//'%'/%25}
+              reason=${reason//$'\n'/%0A}
               echo "::error title=FTP $label (codigo $code)::$reason"
               exit 1
             fi
