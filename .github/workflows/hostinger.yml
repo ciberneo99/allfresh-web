@@ -43,7 +43,9 @@ jobs:
             echo "::error title=Publicar::$1"
             exit 1
           }
-          [ -n "$SSH_HOST" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_KEY" ] || fail "Faltan los secretos SSH_HOST, SSH_USER o SSH_KEY"
+          missing=""
+          for name in SSH_HOST SSH_USER SSH_KEY; do [ -n "${!name}" ] || missing="$missing $name"; done
+          [ -z "$missing" ] || fail "Faltan estos secretos:$missing"
 
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy
